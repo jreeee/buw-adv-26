@@ -1,10 +1,17 @@
 #! /bin/bash
 
-IF="input/puzzle-1.txt"
+IF="input/test-1.txt"
 
 # 1.1
 x=0
 y=0
+
+coords=()
+coords+=("$x x $y")
+coord_steps=()
+coord_steps+=(0)
+
+skipped=0
 
 while read line; do
 	# update x / y
@@ -20,7 +27,28 @@ while read line; do
     "v" )
         (( y+=steps ));;
     esac
+    curr_coords="$x x $y"
+    echo "${coords[@]}"
+    echo $steps
+    for i in "${!coords[@]}"; do
+        if [[ $curr_coords == ${coords[$i]} ]]; then
+            # if [[ $(( i + 1 )) == ${#coords[@]} ]]; then
+            #     continue
+            # fi
+            echo "match"
+            steps_total=${coord_steps[-1]}
+            steps_i=${coord_steps[$i]}
+            saved=$((steps_total-steps_i))
+            echo $saved
+            (( skipped+=( steps_total-steps_i) ))
+        fi
+    done
+    coords+=("$curr_coords")
+    steps_old=${coord_steps[-1]}
+    coord_steps+=( $(( steps+steps_old )) )
+
+
 done <"$IF"
 
 res=$(( x*y ))
-echo "x: $x, y: $y, result $res"
+echo "x: $x, y: $y, result $res, steps saved: $skipped"
