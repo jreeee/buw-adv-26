@@ -5,6 +5,8 @@ IF="input/puzzle-3.txt"
 declare -a l1
 declare -a l2
 
+result=0
+
 i=0
 while read line; do
 	l1t=$(echo $line | cut -d'>' -f1)
@@ -14,14 +16,15 @@ while read line; do
     (( i++ ))
 done <"$IF"
 
-done=( )
+declare -a idxs
 
 # start, idx, steps
 _iterate () {
     # echo "$1 $2 $3, ${l2[$2]}" > /dev/tty
+    idxs+=( $2 )
     steps=$3
     if [[ $1 == "${l2[$2]}" ]]; then
-        echo "$steps"
+        result=$steps
         return 0
     fi
     for i in "${!l1[@]}"; do
@@ -30,6 +33,7 @@ _iterate () {
             # done+=( $i )
             (( steps++ ))
             #echo "gaming $i + $steps" > /dev/tty
+            echo $i >> output/3/$1
             _iterate "$1" "$i" "$steps"
         fi
     done
@@ -40,15 +44,21 @@ curr=0
 val=0
 
 for i in "${!l1[@]}"; do
-    echo "line $i"
-    res=$(_iterate "${l1[$i]}" "$i" "1")
-    echo "$res"
-    lengths+=( $res )
-    if [[ $res -gt $curr ]]; then
-        curr=$res
-        val=${l1[$i]}
+    if ! [[ ${idxs[*]} =~ "$i" ]]; then
+        line=$i
+        echo "line $line"
+        echo $i > output/3/$i
+        _iterate "${l1[$i]}" "$i" "1"
+        res=$result
+        echo "result $res"
+        #echo "${idxs[@]}"
+        lengths+=( $res )
+        if [[ $res -gt $curr ]]; then
+            echo "$res, $curr, $line"
+            curr=$res
+            val=${l1[$line]}
+        fi
     fi
 done
 
-echo "${length[@]}"
-echo $val
+echo "start $val"
