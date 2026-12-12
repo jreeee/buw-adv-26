@@ -3,8 +3,6 @@
 knots=( )
 start=( )
 
-top=0
-
 # all arrays
 for i in $(ls "output/3/"); do
     start+=($i)
