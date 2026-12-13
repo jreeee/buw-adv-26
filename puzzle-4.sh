@@ -1,6 +1,6 @@
 #! /bin/bash
 
-IF="input/test-4.txt"
+IF="input/puzzle-4.txt"
 
 X=()
 Y=()
@@ -74,42 +74,22 @@ else
 
 
     for i in "${!TYPE[@]}"; do
-        tmp_idx=( -1 -1 -1 -1 )
-        tmp_height=( 0 0 0 0)
-        for j in "${!TYPE[@]}"; do
-            subst=${TYPE[j]}
-            if [[ ${tmp_height[subst]} -lt ${Z[j]} ]] && [[ ${Z[j]} -lt ${curr_point[2]} ]]; then
-                tmp_idx[subst]=$j
-                tmp_height[subst]=${Z[j]}
-            fi
-        done
-        # echo "${tmp_idx[@]}"
-        # echo "${tmp_height[@]}"
-        found=0
-        for j in {0..3}; do
-            (( tmp_idx[j] >= 0 )) && found=1
-        done
-
-        if (( !found )); then
-            echo "total dist $length"
-            break
-        fi
         dist=5000
         dist_idx=-1
-        for j in $(seq 0 3); do
-            subst=${tmp_idx[j]}
-            (( subst < 0 )) && continue
-            tmp_dist=$( echo "sqrt((${curr_point[0]}- ${X[subst]})^2 + (${curr_point[1]} - ${Y[subst]})^2 + (${curr_point[2]} - ${Z[subst]})^2)" | bc -l )
-            if (( $( echo "$tmp_dist < $dist" | bc -l ) )); then
-                dist=$tmp_dist
-                dist_idx=${tmp_idx[j]}
+        for j in "${!TYPE[@]}"; do
+            if [[ ${Z[j]} -lt ${curr_point[2]} ]]; then
+                tmp_dist=$( echo "sqrt((${curr_point[0]}- ${X[j]})^2 + (${curr_point[1]} - ${Y[j]})^2 + (${curr_point[2]} - ${Z[j]})^2)" | bc -l )
+                if (( $( echo "$tmp_dist < $dist" | bc -l ) )); then
+                    dist=$tmp_dist
+                    dist_idx=$j
+                fi
             fi
         done
-        [[ $dist_idx == -1 ]] && echo "terminate, length $length"
+        [[ $dist_idx == -1 ]] && echo "terminate, length $length" && break
         dist=$(echo "$dist" | awk '{n=int($1); print n + ($1 > n)}')
         length=$(( length + dist ))
         curr_point=( ${X[dist_idx]} ${Y[dist_idx]} ${Z[dist_idx]} )
-        #echo "going to ${curr_point[@]}" 
+        echo "going to ${curr_point[@]}" 
         # 67150 ^ 67000 ^ 65000?
     done
 
