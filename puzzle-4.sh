@@ -70,7 +70,7 @@ else
         fi
     done
     curr_point=( ${X[$tmp_idx]} ${Y[$tmp_idx]} ${Z[$tmp_idx]} )
-    echo "starting at " + "${curr_point[@]}"
+    echo "starting at" "${curr_point[@]}"
 
 
     for i in "${!TYPE[@]}"; do
@@ -85,7 +85,12 @@ else
         done
         # echo "${tmp_idx[@]}"
         # echo "${tmp_height[@]}"
-        if (( tmp_idx < 0 )); then
+        found=0
+        for j in {0..3}; do
+            (( tmp_idx[j] >= 0 )) && found=1
+        done
+
+        if (( !found )); then
             echo "total dist $length"
             break
         fi
@@ -93,19 +98,19 @@ else
         dist_idx=-1
         for j in $(seq 0 3); do
             subst=${tmp_idx[j]}
-            tmp_dist=$( echo "sqrt((${curr_point[0]}- ${X[dist_idx]})^2 + (${curr_point[1]} - ${Y[dist_idx]})^2 + (${curr_point[2]} - ${Z[dist_idx]})^2)" | bc -l )
-            tmp_dist_ceil=$(echo "$tmp_dist" | awk '{n=int($1); print n + ($1 > n)}')
-            # tmp_firmness=$( echo "sqrt((${X[subst]} - ${curr_point[0]})^2 + (${Y[subst]} - ${curr_point[1]})^2)" | bc -l )
-            # if (( $( echo "$firmness > $tmp_firmness" | bc -l) )); then
-            #     firmness=$tmp_firmness
-            #     dist_idx=$subst
-            # fi
-            [[ $tmp_dist_ceil -lt $dist ]] && dist=$tmp_dist_ceil dist_idx=$subst
-        done        
+            (( subst < 0 )) && continue
+            tmp_dist=$( echo "sqrt((${curr_point[0]}- ${X[subst]})^2 + (${curr_point[1]} - ${Y[subst]})^2 + (${curr_point[2]} - ${Z[subst]})^2)" | bc -l )
+            if (( $( echo "$tmp_dist < $dist" | bc -l ) )); then
+                dist=$tmp_dist
+                dist_idx=${tmp_idx[j]}
+            fi
+        done
+        [[ $dist_idx == -1 ]] && echo "terminate, length $length"
+        dist=$(echo "$dist" | awk '{n=int($1); print n + ($1 > n)}')
         length=$(( length + dist ))
-        echo "step $i, length added: $dist, total $length"
-        curr_point=( ${X[$dist_idx]} ${Y[$dist_idx]} ${Z[$dist_idx]} )
-        echo "going to ${curr_point[@]}"
+        curr_point=( ${X[dist_idx]} ${Y[dist_idx]} ${Z[dist_idx]} )
+        #echo "going to ${curr_point[@]}" 
+        # 67150 ^ 67000 ^ 65000?
     done
 
 fi
