@@ -70,7 +70,7 @@ else
         fi
     done
     curr_point=( ${X[$tmp_idx]} ${Y[$tmp_idx]} ${Z[$tmp_idx]} )
-    echo "${curr_point[@]}"
+    echo "starting at " + "${curr_point[@]}"
 
 
     for i in "${!TYPE[@]}"; do
