@@ -9,6 +9,7 @@ y=0
 coord_pos_x_at=(0)
 coord_pos_y_at=(0)
 
+
 while read line; do
 	# update x / y
     steps=$(echo $line | cut -d* -f1)
@@ -36,24 +37,21 @@ while read line; do
     
     
     for _ in $(seq 1 $steps); do
-        coord_pos_x_at+=( $(( ${coord_pos_x_at[-1]} + upd_x )) )
-        coord_pos_y_at+=( $(( ${coord_pos_y_at[-1]} + upd_y )) )
+        coord_pos_x_at+=( $(( ${coord_pos_x_at[-1]} + x_upd )) )
+        coord_pos_y_at+=( $(( ${coord_pos_y_at[-1]} + y_upd )) )
     done
-    
-    steps_old=${total_steps_at[-1]}
-    total_steps_at+=( $(( steps+steps_old )) )
+
 
 done <"$IF"
 
 res=$(( x*y ))
-echo "x: $x, y: $y, result: $res all steps ${total_steps_at[-1]}, steps saved: $skipped"
+echo "x: $x, y: $y, result: $res all steps ${total_steps_at[-1]}"
 
 steps=0
 skip_from=()
 skip_to=()
 
 for i in "${!coord_pos_x_at[@]}"; do
-
     for j in "${!coord_pos_x_at[@]}-1-$i"; do
         [[ ${coord_pos_x_at[i]} != ${coord_pos_x_at[j+i+1]} ]] && continue
         [[ ${coord_pos_y_at[i]} != ${coord_pos_y_at[j+i+1]} ]] && continue
@@ -61,4 +59,6 @@ for i in "${!coord_pos_x_at[@]}"; do
     done
 done
 
-echo "${skip_from[@]}" "--" "${skip_to[@]}"
+# there are two entries but the second one is the end point
+
+echo "saving: $(( ${skip_to[0]} - ${skip_from[0]} - 1 )) steps"
