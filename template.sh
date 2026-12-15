@@ -2,8 +2,8 @@
 
 [[ $1 == "t" ]] && IF="EXAMPLE" || IF="PUZZLE"
 
+cards=()
 
 while read line; do
-    a=$(echo $line | cut -d, -f1)
-    b=$(echo $line | cut -d, -f2)
+    cards+=$(echo $line)
 done < "$IF"
